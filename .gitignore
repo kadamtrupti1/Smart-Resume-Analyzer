@@ -1,0 +1,21 @@
+﻿# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+
+# Uploaded resumes
+uploads/*
+!uploads/.gitkeep
+
+# Environment variables and passwords
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+# Private database configuration
+db_config.py

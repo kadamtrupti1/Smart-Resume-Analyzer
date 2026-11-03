@@ -297,29 +297,44 @@ The demo:
 
 ---
 
-## Future Improvements
+---
 
-1. User authentication and persistent database storage
-2. ATS (Applicant Tracking System) compatibility check
-3. Resume template generator based on suggestions
-4. Support for more file formats (ODT, TXT)
-5. LinkedIn profile import
-6. Industry-specific skill dictionaries
-7. Cover letter analyzer
-8. Multiple JD comparison (apply to multiple roles)
+## User Authentication & Accounts
+
+The project includes an authentication and account management system:
+
+- **Dedicated Login & Sign-up Portal (`/login`)**:
+  - Modern glassmorphism UI with responsive split hero showcase
+  - Password show/hide toggle (`👁️`)
+  - Live password strength indicator (Weak, Medium, Strong)
+  - **⚡ 1-Click Quick Demo Login** button (pre-loads `demo@smartresume.ai` / `Demo@123`)
+  - "Remember me" session persistence
+- **Security & Multi-User Isolation**:
+  - Cryptographic password hashing using `werkzeug.security` (PBKDF2/scrypt)
+  - Protected API and application routes via `@login_required` decorator
+  - Resumes are linked to each authenticated user's ID in MySQL (`resumes.user_id`)
+  - Multi-user history privacy: each user views only their own uploaded resume analysis history
+- **Live Profile Synchronization**:
+  - Update user name, target career role, and experience level from the Settings page
+  - Changes sync to MySQL database and update the top navigation user chip in real-time
+
+### Test Credentials
+| Account | Email | Password | Role |
+|---|---|---|---|
+| **Demo User** | `demo@smartresume.ai` | `Demo@123` | Data Analyst |
+| **New User** | Click "Create Account" tab on `/login` to register any account |
 
 ---
 
-## Important Note on Accuracy
+## Future Improvements
 
-This system **never** generates fake information.
-
-It does not:
-- Invent achievements or percentages
-- Add fake companies or certifications
-- Create fake work experience
-
-Suggestions are limited to wording improvements based on content already in the resume.
+1. ATS (Applicant Tracking System) compatibility score card
+2. Resume template builder and PDF export
+3. Support for more file formats (ODT, TXT)
+4. LinkedIn profile import & parsing
+5. Industry-specific domain skill dictionaries
+6. Cover letter analyzer & matcher
+7. Multiple JD comparison (apply to multiple roles simultaneously)
 
 ---
 
@@ -328,4 +343,4 @@ Suggestions are limited to wording improvements based on content already in the 
 - **Project Type:** Academic Project
 - **Course:** B.Tech CSE (Data Science), 2nd Year
 - **Subject:** Data Analytics / Web Application Development
-- **Technologies:** Python, Flask, HTML, CSS, JavaScript, Chart.js
+- **Technologies:** Python 3, Flask, MySQL, HTML5, CSS3, JavaScript, Chart.js

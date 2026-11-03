@@ -122,6 +122,11 @@ async function analyzeResume() {
     const data = await response.json();
 
     if (data.error) {
+      if (data.login_required || response.status === 401) {
+        showToast('Please sign in to analyze your resume.', 'error');
+        setTimeout(() => { window.location.href = '/login?auth_required=1'; }, 1000);
+        return;
+      }
       showToast(data.error, 'error');
       showPage('upload');
       return;
@@ -1454,6 +1459,12 @@ function escapeHtml(value) {
 // ============================================================
 
 function loadSettings() {
+  const pageSettings = document.getElementById('page-settings');
+  const serverName   = pageSettings?.dataset.userName || '';
+  const serverEmail  = pageSettings?.dataset.userEmail || '';
+  const serverRole   = pageSettings?.dataset.userRole || 'Data Analyst';
+  const serverLevel  = pageSettings?.dataset.userLevel || 'Student/Fresher';
+
   const settings = JSON.parse(localStorage.getItem('resumeSettings') || '{}');
 
   const nameEl   = document.getElementById('settingName');
@@ -1461,10 +1472,10 @@ function loadSettings() {
   const roleEl   = document.getElementById('settingRole');
   const levelEl  = document.getElementById('settingLevel');
 
-  if (nameEl)  nameEl.value  = settings.name  || '';
-  if (emailEl) emailEl.value = settings.email || '';
-  if (roleEl)  roleEl.value  = settings.role  || 'Data Analyst';
-  if (levelEl) levelEl.value = settings.level || 'Student/Fresher';
+  if (nameEl)  nameEl.value  = settings.name  || serverName || '';
+  if (emailEl) emailEl.value = serverEmail || settings.email || '';
+  if (roleEl)  roleEl.value  = settings.role  || serverRole || 'Data Analyst';
+  if (levelEl) levelEl.value = settings.level || serverLevel || 'Student/Fresher';
 
   const checks = ['showExplanations', 'showSkillGap', 'showSuggestions'];
   checks.forEach(id => {
@@ -1473,19 +1484,52 @@ function loadSettings() {
   });
 }
 
-function saveSettings() {
+async function saveSettings() {
+  const nameEl  = document.getElementById('settingName');
+  const emailEl = document.getElementById('settingEmail');
+  const roleEl  = document.getElementById('settingRole');
+  const levelEl = document.getElementById('settingLevel');
+
   const settings = {
-    name:             document.getElementById('settingName')?.value || '',
-    email:            document.getElementById('settingEmail')?.value || '',
-    role:             document.getElementById('settingRole')?.value || '',
-    level:            document.getElementById('settingLevel')?.value || '',
+    name:             nameEl?.value.trim() || '',
+    email:            emailEl?.value.trim() || '',
+    role:             roleEl?.value || 'Data Analyst',
+    level:            levelEl?.value || 'Student/Fresher',
     showExplanations: document.getElementById('showExplanations')?.checked ?? true,
     showSkillGap:     document.getElementById('showSkillGap')?.checked ?? true,
     showSuggestions:  document.getElementById('showSuggestions')?.checked ?? true,
   };
 
   localStorage.setItem('resumeSettings', JSON.stringify(settings));
-  showToast('Settings saved successfully!', 'success');
+
+  // Update navbar badge and avatar
+  const navName   = document.getElementById('navUserName');
+  const navRole   = document.getElementById('navUserRole');
+  const navAvatar = document.getElementById('navAvatar');
+  if (navName && settings.name) navName.textContent = settings.name;
+  if (navRole && settings.role) navRole.textContent = settings.role;
+  if (navAvatar && settings.name) navAvatar.textContent = settings.name[0].toUpperCase();
+
+  // Sync to backend database
+  try {
+    const res = await fetch('/api/auth/update-profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: settings.name,
+        target_role: settings.role,
+        experience_level: settings.level
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast('Profile & preferences saved successfully!', 'success');
+    } else {
+      showToast(data.error || 'Preferences saved locally.', '');
+    }
+  } catch (err) {
+    showToast('Preferences saved locally.', '');
+  }
 }
 
 function clearHistory() {
